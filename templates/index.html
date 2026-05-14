@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>神剂妙算 · AI 离子液体设计平台</title>
+<style>
+:root{
+  --bg:#04091a;--bg2:#070e22;--surf:rgba(8,20,52,.58);
+  --border:rgba(68,128,255,.16);--border2:rgba(68,128,255,.32);
+  --blue:#4d8ef8;--blue2:#2257e0;--teal:#00c9af;--purple:#9461f5;
+  --amber:#f5a623;--green:#22c55e;--red:#f43f5e;--pink:#f06090;
+  --text:#dde8ff;--text2:#8898c8;--text3:#4d6499;
+  --r:14px;--r2:20px;
+  --glow-b:0 0 40px rgba(77,142,248,.22);
+  --glow-t:0 0 40px rgba(0,201,175,.22);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);
+  font-family:'PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+  min-height:100vh;overflow-x:hidden}
+
+/* ══ SVG 图标系统（隐藏定义区）══ */
+.icon-defs{display:none}
+
+/* ══ 极光背景 ══ */
+.aurora{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.aurora-blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.22;animation:aurora-drift 20s ease-in-out infinite}
+.aurora-blob.b1{width:700px;height:700px;background:radial-gradient(circle,var(--blue),transparent 70%);top:-200px;left:-150px;animation-delay:0s}
+.aurora-blob.b2{width:600px;height:600px;background:radial-gradient(circle,var(--purple),transparent 70%);bottom:-150px;right:-100px;animation-delay:-7s}
+.aurora-blob.b3{width:500px;height:500px;background:radial-gradient(circle,var(--teal),transparent 70%);top:40%;left:55%;animation-delay:-14s}
+@keyframes aurora-drift{
+  0%,100%{transform:translate(0,0) scale(1)}
+  33%{transform:translate(40px,-30px) scale(1.08)}
+  66%{transform:translate(-30px,40px) scale(.94)}
+}
+
+/* 点阵网格 */
+.dot-grid{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(77,142,248,.12) 1px,transparent 1px);
+  background-size:32px 32px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 40%,transparent 100%);
+}
+
+/* ══ 导航 ══ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:64px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 40px;
+  background:rgba(4,9,26,.75);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo-mark{
+  width:40px;height:40px;border-radius:11px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--blue2),var(--teal));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 16px rgba(77,142,248,.4);
+}
+.logo-mark svg{width:22px;height:22px;color:#fff}
+.logo-text h1{font-size:18px;font-weight:800;letter-spacing:3px;
+  background:linear-gradient(90deg,#fff 30%,var(--blue) 70%,var(--teal));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-text span{font-size:11px;color:var(--text3);letter-spacing:.5px}
+.nav-center{display:flex;gap:28px}
+.nav-center a{color:var(--text2);text-decoration:none;font-size:13.5px;
+  transition:color .2s;position:relative;padding:4px 0}
+.nav-center a::after{content:'';position:absolute;bottom:0;left:0;right:0;
+  height:1.5px;background:var(--blue);transform:scaleX(0);transition:transform .25s;border-radius:1px}
+.nav-center a:hover{color:var(--text)}
+.nav-center a:hover::after{transform:scaleX(1)}
+.nav-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  background:linear-gradient(90deg,rgba(77,142,248,.18),rgba(148,97,245,.18));
+  border:1px solid rgba(77,142,248,.3);
+  border-radius:20px;padding:6px 15px;font-size:12px;
+}
+.nav-pill .live-dot{width:7px;height:7px;border-radius:50%;
+  background:var(--teal);animation:blink 2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ══ 顶部进度条 ══ */
+#top-bar{
+  position:fixed;top:0;left:0;height:2px;z-index:500;
+  background:linear-gradient(90deg,var(--blue),var(--teal),var(--purple));
+  width:0%;transition:width .4s ease;border-radius:0 2px 2px 0;
+  box-shadow:0 0 12px rgba(77,142,248,.6);
+  display:none;
+}
+
+/* ══ 主容器 ══ */
+.page{position:relative;z-index:1}
+
+/* ══ Hero ══ */
+#hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:100px 20px 70px;text-align:center;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(77,142,248,.1);
+  border:1px solid rgba(77,142,248,.25);
+  border-radius:30px;padding:7px 18px;font-size:12.5px;
+  color:var(--blue);margin-bottom:32px;letter-spacing:.5px;
+}
+.hero-eyebrow svg{width:14px;height:14px}
+#hero h1{
+  font-size:clamp(54px,9vw,96px);font-weight:900;
+  letter-spacing:8px;line-height:1.08;margin-bottom:18px;
+  background:linear-gradient(135deg,#fff 0%,#c8daff 40%,var(--blue) 65%,var(--teal) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 40px rgba(77,142,248,.3));
+}
+#hero h2{
+  font-size:clamp(15px,2.2vw,20px);color:var(--text2);
+  font-weight:400;letter-spacing:.8px;margin-bottom:10px;
+}
+.hero-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:52px}
+.hero-tag{
+  font-size:11.5px;padding:4px 13px;border-radius:20px;
+  border:1px solid rgba(255,255,255,.1);color:var(--text3);
+  background:rgba(255,255,255,.04);
+}
+
+/* 输入卡 */
+.input-card{
+  width:100%;max-width:680px;
+  background:var(--surf);
+  border:1px solid var(--border2);
+  border-radius:var(--r2);padding:28px 30px;
+  backdrop-filter:blur(16px);
+  box-shadow:var(--glow-b),inset 0 1px 0 rgba(255,255,255,.05);
+}
+.input-header{
+  display:flex;align-items:center;gap:9px;
+  margin-bottom:13px;
+}
+.input-header .ibox{
+  width:28px;height:28px;border-radius:7px;
+  background:linear-gradient(135deg,rgba(77,142,248,.3),rgba(0,201,175,.3));
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.input-header .ibox svg{width:15px;height:15px;color:var(--teal)}
+.input-header span{font-size:13px;color:var(--text2)}
+.smiles-wrap{display:flex;gap:8px;margin-bottom:14px}
+.smiles-input{
+  flex:1;background:rgba(255,255,255,.04);
+  border:1px solid var(--border);border-radius:10px;
+  padding:11px 15px;color:var(--text);
+  font-size:12.5px;font-family:'Courier New',monospace;
+  outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.smiles-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(77,142,248,.15)}
+.prev-btn{
+  flex-shrink:0;
+  background:rgba(77,142,248,.12);
+  border:1px solid rgba(77,142,248,.25);
+  border-radius:10px;padding:11px 14px;
+  color:var(--blue);font-size:12.5px;cursor:pointer;
+  transition:all .2s;display:flex;align-items:center;gap:6px;
+}
+.prev-btn svg{width:14px;height:14px}
+.prev-btn:hover{background:rgba(77,142,248,.22);border-color:rgba(77,142,248,.5)}
+.mol-frame{
+  background:rgba(255,255,255,.025);
+  border:1px solid var(--border);border-radius:12px;
+  height:170px;margin-bottom:18px;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  position:relative;
+}
+.mol-frame svg{max-width:100%;max-height:100%}
+.mol-frame-hint{color:var(--text3);font-size:12.5px;display:flex;align-items:center;gap:6px}
+.mol-frame-hint svg{width:16px;height:16px;opacity:.5}
+
+/* CTA 按钮 */
+.cta-btn{
+  position:relative;width:100%;
+  padding:16px;border:none;border-radius:12px;
+  font-size:15.5px;font-weight:700;letter-spacing:2px;
+  color:#fff;cursor:pointer;overflow:hidden;
+  background:linear-gradient(90deg,var(--blue2),var(--blue) 45%,var(--teal) 80%,var(--blue2) 100%);
+  background-size:300% 100%;
+  transition:background-position .5s,transform .12s,box-shadow .3s;
+  box-shadow:0 4px 24px rgba(77,142,248,.35);
+}
+.cta-btn:hover{background-position:80% 0;box-shadow:0 6px 32px rgba(77,142,248,.55)}
+.cta-btn:active{transform:scale(.98)}
+.cta-btn .shimmer{
+  position:absolute;inset:0;
+  background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.18) 50%,transparent 60%);
+  transform:translateX(-100%);
+}
+.cta-btn.go .shimmer{animation:shimmer 1.6s ease-in-out infinite}
+@keyframes shimmer{100%{transform:translateX(200%)}}
+.cta-btn-inner{display:flex;align-items:center;justify-content:center;gap:10px;position:relative}
+.cta-btn-inner svg{width:18px;height:18px}
+
+/* ══ 加载动画 ══ */
+#loading-section{display:none;padding:110px 20px 80px;text-align:center}
+.radar-wrap{
+  position:relative;width:120px;height:120px;
+  margin:0 auto 36px;
+}
+.radar-ring{
+  position:absolute;inset:0;border-radius:50%;
+  border:1.5px solid var(--blue);opacity:0;
+  animation:radar 2.4s ease-out infinite;
+}
+.radar-ring:nth-child(2){animation-delay:.8s}
+.radar-ring:nth-child(3){animation-delay:1.6s}
+@keyframes radar{
+  0%{transform:scale(.3);opacity:.8}
+  100%{transform:scale(1.8);opacity:0}
+}
+.radar-core{
+  position:absolute;inset:30px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue2),var(--teal));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 24px rgba(77,142,248,.5);
+}
+.radar-core svg{width:28px;height:28px;color:#fff}
+.ai-status-text{
+  font-size:16px;font-weight:600;
+  background:linear-gradient(90deg,var(--blue),var(--teal));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:28px;min-height:24px;
+}
+.steps-wrap{
+  max-width:420px;margin:0 auto;
+  position:relative;
+}
+.steps-wrap::before{
+  content:'';position:absolute;left:15px;top:16px;bottom:16px;
+  width:1.5px;background:linear-gradient(to bottom,var(--blue2),var(--border));
+  border-radius:1px;
+}
+.step-row{
+  display:flex;align-items:center;gap:14px;
+  padding:10px 0;text-align:left;
+  opacity:.35;transition:opacity .4s,transform .4s;
+  transform:translateX(4px);
+}
+.step-row.active{opacity:1;transform:translateX(0)}
+.step-row.done{opacity:.6}
+.step-dot{
+  width:30px;height:30px;border-radius:50%;flex-shrink:0;
+  background:rgba(77,142,248,.1);border:1.5px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  transition:all .3s;position:relative;z-index:1;
+}
+.step-row.active .step-dot{background:linear-gradient(135deg,var(--blue2),var(--teal));border-color:transparent;box-shadow:0 0 12px rgba(77,142,248,.5)}
+.step-row.done .step-dot{background:var(--green);border-color:transparent}
+.step-dot svg{width:13px;height:13px;color:var(--text2)}
+.step-row.active .step-dot svg,.step-row.done .step-dot svg{color:#fff}
+.step-text{font-size:13.5px;color:var(--text2)}
+.step-row.active .step-text{color:var(--text);font-weight:600}
+.step-row.done .step-text{color:var(--green)}
+.step-count{margin-left:auto;font-size:11.5px;color:var(--text3);white-space:nowrap}
+
+/* ══ 结果区 ══ */
+#results-section{
+  display:none;
+  max-width:1240px;margin:0 auto;padding:80px 20px 100px;
+}
+.result-intro{
+  text-align:center;padding:48px 0 36px;
+}
+.result-intro .check-anim{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:64px;height:64px;border-radius:50%;
+  background:linear-gradient(135deg,rgba(34,197,94,.2),rgba(0,201,175,.2));
+  border:1.5px solid rgba(34,197,94,.4);
+  margin-bottom:18px;
+  animation:pop-in .5s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes pop-in{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.result-intro .check-anim svg{width:28px;height:28px;color:var(--green)}
+.result-intro h2{font-size:28px;font-weight:800;margin-bottom:8px;
+  background:linear-gradient(90deg,#fff,var(--teal));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.result-intro p{font-size:14px;color:var(--text2)}
+
+/* 药物信息卡 */
+.drug-card{
+  background:var(--surf);border:1px solid var(--border);
+  border-radius:var(--r2);padding:24px 28px;margin-bottom:22px;
+  backdrop-filter:blur(14px);
+  display:grid;grid-template-columns:190px 1fr;gap:22px;align-items:center;
+}
+.drug-mol-wrap{
+  height:130px;border-radius:10px;overflow:hidden;
+  background:rgba(255,255,255,.04);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+}
+.drug-mol-wrap svg{max-width:100%;max-height:100%}
+.drug-meta-title{
+  font-size:19px;font-weight:700;
+  background:linear-gradient(90deg,var(--blue),var(--teal));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:10px;
+}
+.drug-tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.dtag{font-size:11.5px;padding:3px 11px;border-radius:16px;border:1px solid}
+.dtag.b{color:var(--blue);border-color:rgba(77,142,248,.35);background:rgba(77,142,248,.08)}
+.dtag.t{color:var(--teal);border-color:rgba(0,201,175,.35);background:rgba(0,201,175,.08)}
+.dtag.a{color:var(--amber);border-color:rgba(245,166,35,.35);background:rgba(245,166,35,.08)}
+.dtag.p{color:var(--purple);border-color:rgba(148,97,245,.35);background:rgba(148,97,245,.08)}
+.drug-smiles-txt{font-family:monospace;font-size:11.5px;color:var(--text3);word-break:break-all}
+
+/* 统计卡 */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+.stat-card{
+  background:var(--surf);border:1px solid var(--border);
+  border-radius:var(--r2);padding:24px 26px;
+  backdrop-filter:blur(14px);overflow:hidden;position:relative;
+}
+.stat-card-top{height:3px;margin:-24px -26px 20px;background:var(--grad)}
+.stat-card.c-blue .stat-card-top{background:linear-gradient(90deg,var(--blue2),var(--teal))}
+.stat-card.c-purple .stat-card-top{background:linear-gradient(90deg,var(--purple),var(--pink))}
+.stat-card.c-amber .stat-card-top{background:linear-gradient(90deg,var(--amber),#f97316)}
+.stat-icon-box{
+  width:42px;height:42px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:14px;
+}
+.stat-card.c-blue .stat-icon-box{background:rgba(77,142,248,.12);color:var(--blue)}
+.stat-card.c-purple .stat-icon-box{background:rgba(148,97,245,.12);color:var(--purple)}
+.stat-card.c-amber .stat-icon-box{background:rgba(245,166,35,.12);color:var(--amber)}
+.stat-icon-box svg{width:20px;height:20px}
+.stat-num{font-size:36px;font-weight:900;letter-spacing:-1px;line-height:1;
+  background:linear-gradient(135deg,#fff,rgba(200,220,255,.8));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:5px;
+}
+.stat-label{font-size:12.5px;color:var(--text2)}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:3px}
+
+/* 区块标题 */
+.sec-title{
+  display:flex;align-items:center;gap:10px;
+  font-size:18px;font-weight:700;margin-bottom:16px;
+}
+.sec-title-bar{
+  width:4px;height:20px;border-radius:2px;flex-shrink:0;
+  background:linear-gradient(to bottom,var(--blue),var(--teal));
+}
+.sec-title-badge{
+  margin-left:auto;font-size:11.5px;
+  background:rgba(77,142,248,.1);border:1px solid rgba(77,142,248,.25);
+  border-radius:12px;padding:3px 11px;color:var(--blue);
+}
+
+/* ══ IL 结果卡片 ══ */
+.il-list{display:flex;flex-direction:column;gap:12px}
+.il-card{
+  background:var(--surf);
+  border:1px solid var(--border);
+  border-radius:var(--r2);
+  backdrop-filter:blur(14px);
+  overflow:hidden;
+  transition:border-color .25s,box-shadow .25s,transform .2s;
+  animation:slide-up .45s ease both;
+  cursor:default;
+}
+.il-card:hover{
+  border-color:rgba(77,142,248,.42);
+  box-shadow:var(--glow-b);
+  transform:translateY(-2px);
+}
+@keyframes slide-up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* 卡片头部 */
+.il-card-head{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 20px;
+  border-bottom:1px solid var(--border);
+  position:relative;overflow:hidden;
+}
+.il-card-head::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:4px;
+}
+.il-card[data-rank="1"] .il-card-head::before{background:linear-gradient(180deg,#f5c518,#f59e0b)}
+.il-card[data-rank="2"] .il-card-head::before{background:linear-gradient(180deg,#d1d5db,#9ca3af)}
+.il-card[data-rank="3"] .il-card-head::before{background:linear-gradient(180deg,#d97706,#b45309)}
+.il-card:not([data-rank="1"]):not([data-rank="2"]):not([data-rank="3"]) .il-card-head::before{background:linear-gradient(180deg,var(--blue2),var(--teal))}
+
+.rank-num{
+  width:48px;height:48px;border-radius:13px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:900;flex-shrink:0;
+  color:#fff;letter-spacing:0;
+}
+.il-card[data-rank="1"] .rank-num{
+  background:linear-gradient(135deg,#fcd34d,#f59e0b);
+  color:#2a1500;box-shadow:0 4px 14px rgba(245,158,11,.45);
+}
+.il-card[data-rank="2"] .rank-num{
+  background:linear-gradient(135deg,#d1d5db,#9ca3af);
+  color:#1e293b;box-shadow:0 4px 14px rgba(156,163,175,.35);
+}
+.il-card[data-rank="3"] .rank-num{
+  background:linear-gradient(135deg,#d97706,#92400e);
+  box-shadow:0 4px 14px rgba(180,83,9,.4);
+}
+.il-card:not([data-rank="1"]):not([data-rank="2"]):not([data-rank="3"]) .rank-num{
+  background:linear-gradient(135deg,var(--blue2),var(--teal));
+  box-shadow:0 4px 14px rgba(77,142,248,.3);
+}
+
+.il-card-head-info h4{font-size:13.5px;font-weight:600;margin-bottom:2px}
+.il-card-head-info p{font-size:11.5px;color:var(--text2)}
+.il-head-sol{
+  margin-left:auto;text-align:right;flex-shrink:0;
+}
+.il-head-sol .sol-val{
+  font-size:24px;font-weight:900;
+  background:linear-gradient(90deg,var(--blue),var(--teal));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  line-height:1.1;
+}
+.il-head-sol .sol-unit{font-size:11px;color:var(--text3)}
+.il-head-sol .sol-lbl{
+  font-size:10.5px;color:var(--text3);
+  background:rgba(77,142,248,.08);
+  border:1px solid rgba(77,142,248,.18);
+  border-radius:8px;padding:2px 8px;display:inline-block;margin-bottom:3px;
+}
+
+/* 卡片主体 */
+.il-card-body{
+  display:grid;grid-template-columns:280px 1fr;gap:0;
+}
+.mol-pair{
+  display:flex;gap:1px;border-right:1px solid var(--border);
+}
+.mol-half{
+  flex:1;display:flex;flex-direction:column;
+}
+.mol-half-img{
+  flex:1;height:110px;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;background:rgba(255,255,255,.02);
+  padding:4px;
+}
+.mol-half-img svg{max-width:100%;max-height:100%}
+.mol-half-lbl{
+  font-size:10px;padding:5px 8px;
+  border-top:1px solid var(--border);
+  text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.mol-half.cat .mol-half-lbl{color:var(--blue)}
+.mol-half.ani .mol-half-lbl{color:var(--teal)}
+.mol-half.cat{border-right:1px solid var(--border)}
+
+/* 属性网格 */
+.prop-area{
+  display:grid;grid-template-columns:1fr 1fr;gap:1px;
+  background:var(--border);
+}
+.prop-cell{
+  background:var(--bg2);
+  padding:12px 14px;
+}
+.prop-cell-top{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.prop-icon{
+  width:22px;height:22px;border-radius:6px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.prop-icon svg{width:12px;height:12px}
+.prop-icon.green{background:rgba(34,197,94,.12);color:var(--green)}
+.prop-icon.blue{background:rgba(77,142,248,.12);color:var(--blue)}
+.prop-icon.amber{background:rgba(245,166,35,.12);color:var(--amber)}
+.prop-icon.purple{background:rgba(148,97,245,.12);color:var(--purple)}
+.prop-nm{font-size:10.5px;color:var(--text3)}
+.prop-val{font-size:16px;font-weight:800}
+.prop-val.green{color:var(--green)}
+.prop-val.blue{color:var(--blue)}
+.prop-val.amber{color:var(--amber)}
+.prop-bar-wrap{height:2.5px;background:rgba(255,255,255,.07);border-radius:2px;margin-top:4px}
+.prop-bar{height:100%;border-radius:2px;transition:width 1.2s cubic-bezier(.22,1,.36,1)}
+
+/* ══ 报告卡 ══ */
+.report-section{margin-top:40px}
+.report-card{
+  position:relative;border-radius:var(--r2);overflow:hidden;
+  padding:2px;
+  background:linear-gradient(90deg,var(--blue),var(--purple),var(--teal),var(--blue));
+  background-size:400% 100%;
+  animation:grad-move 6s linear infinite;
+}
+@keyframes grad-move{100%{background-position:-400% 0}}
+.report-card-inner{
+  position:relative;border-radius:calc(var(--r2) - 2px);
+  padding:36px 40px;
+  background:linear-gradient(135deg,#091230,#110c2e,#091a30);
+  display:flex;align-items:center;gap:32px;
+  overflow:hidden;
+}
+/* 装饰圆 */
+.report-card-inner::before{
+  content:'';position:absolute;right:-80px;top:-80px;
+  width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(148,97,245,.15),transparent 70%);
+  pointer-events:none;
+}
+.report-card-inner::after{
+  content:'';position:absolute;left:-60px;bottom:-80px;
+  width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,201,175,.12),transparent 70%);
+  pointer-events:none;
+}
+.report-icon-big{
+  width:72px;height:72px;border-radius:18px;flex-shrink:0;
+  background:linear-gradient(135deg,rgba(148,97,245,.3),rgba(77,142,248,.3));
+  border:1px solid rgba(148,97,245,.4);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 28px rgba(148,97,245,.3);
+  position:relative;z-index:1;
+}
+.report-icon-big svg{width:34px;height:34px;color:var(--purple)}
+.report-text{flex:1;position:relative;z-index:1}
+.report-text h3{font-size:22px;font-weight:800;margin-bottom:6px;
+  background:linear-gradient(90deg,#fff,var(--purple));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.report-text p{font-size:13px;color:var(--text2);line-height:1.7;max-width:500px}
+.report-actions{display:flex;gap:10px;flex-shrink:0;position:relative;z-index:1}
+.rpt-btn{
+  display:flex;align-items:center;gap:8px;
+  padding:13px 22px;border-radius:12px;
+  font-size:14px;font-weight:600;cursor:pointer;
+  text-decoration:none;border:none;
+  transition:all .25s;position:relative;overflow:hidden;
+}
+.rpt-btn svg{width:16px;height:16px;flex-shrink:0}
+.rpt-btn.primary{
+  background:linear-gradient(90deg,var(--purple),var(--blue));
+  color:#fff;
+  box-shadow:0 4px 20px rgba(148,97,245,.4);
+}
+.rpt-btn.primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(148,97,245,.55)}
+.rpt-btn.primary:active{transform:scale(.97)}
+.rpt-btn.secondary{
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.14);
+  color:var(--text2);
+}
+.rpt-btn.secondary:hover{background:rgba(255,255,255,.1);color:var(--text)}
+/* 波纹 */
+.rpt-btn .ripple{
+  position:absolute;border-radius:50%;
+  background:rgba(255,255,255,.3);
+  pointer-events:none;
+  transform:scale(0);animation:ripple .6s linear;
+}
+@keyframes ripple{to{transform:scale(4);opacity:0}}
+
+/* ══ 特性区 ══ */
+#features{
+  padding:100px 20px;max-width:1100px;margin:0 auto;
+}
+.feat-header{text-align:center;margin-bottom:48px}
+.feat-header h2{font-size:30px;font-weight:800;margin-bottom:10px;
+  background:linear-gradient(90deg,#fff,var(--blue));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.feat-header p{font-size:14px;color:var(--text2)}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.feat-card{
+  background:var(--surf);border:1px solid var(--border);
+  border-radius:var(--r2);padding:28px 24px;
+  backdrop-filter:blur(12px);
+  transition:border-color .25s,transform .2s;
+}
+.feat-card:hover{border-color:var(--border2);transform:translateY(-3px)}
+.feat-icon-wrap{
+  width:52px;height:52px;border-radius:14px;margin-bottom:18px;
+  display:flex;align-items:center;justify-content:center;
+}
+.feat-card:nth-child(1) .feat-icon-wrap{background:rgba(77,142,248,.12);color:var(--blue)}
+.feat-card:nth-child(2) .feat-icon-wrap{background:rgba(0,201,175,.12);color:var(--teal)}
+.feat-card:nth-child(3) .feat-icon-wrap{background:rgba(34,197,94,.12);color:var(--green)}
+.feat-card:nth-child(4) .feat-icon-wrap{background:rgba(148,97,245,.12);color:var(--purple)}
+.feat-icon-wrap svg{width:26px;height:26px}
+.feat-title{font-size:16px;font-weight:700;margin-bottom:8px}
+.feat-desc{font-size:13px;color:var(--text2);line-height:1.75}
+
+/* 粒子 */
+.particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.particle{position:absolute;border-radius:50%;background:rgba(77,142,248,.4);
+  animation:float-up linear infinite}
+@keyframes float-up{
+  0%{transform:translateY(100vh) scale(0);opacity:0}
+  8%{opacity:1}88%{opacity:.25}
+  100%{transform:translateY(-30px) scale(1.4);opacity:0}
+}
+
+/* hero 辉光底盘 */
+.hero-glow{
+  position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);
+  width:720px;height:720px;border-radius:50%;
+  background:radial-gradient(circle,rgba(77,142,248,.07) 0%,rgba(148,97,245,.04) 40%,transparent 70%);
+  pointer-events:none;z-index:0;
+}
+/* hero 统计条 */
+.hero-stats{
+  display:flex;gap:0;margin-top:22px;
+  background:var(--surf);border:1px solid var(--border);border-radius:var(--r2);
+  backdrop-filter:blur(16px);overflow:hidden;
+  width:100%;max-width:680px;
+  box-shadow:var(--glow-b),inset 0 1px 0 rgba(255,255,255,.04);
+}
+.hstat{
+  flex:1;padding:16px 14px;text-align:center;
+  border-right:1px solid var(--border);position:relative;
+}
+.hstat:last-child{border-right:none}
+.hstat-num{
+  font-size:20px;font-weight:900;line-height:1;margin-bottom:4px;
+  background:linear-gradient(135deg,#fff,var(--blue));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hstat-lbl{font-size:10.5px;color:var(--text3);letter-spacing:.3px}
+
+footer{
+  text-align:center;padding:28px;
+  border-top:1px solid var(--border);
+  color:var(--text3);font-size:12.5px;
+}
+
+/* 响应式 */
+@media(max-width:900px){
+  .il-card-body{grid-template-columns:1fr}
+  .mol-pair{border-right:none;border-bottom:1px solid var(--border)}
+  .drug-card{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:1fr}
+  .report-card-inner{flex-direction:column;text-align:center;padding:28px 24px}
+  .report-actions{justify-content:center}
+}
+@media(max-width:680px){
+  nav{padding:0 18px}
+  .nav-center{display:none}
+  #hero{padding:90px 16px 60px}
+  .mol-pair{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ SVG 图标定义 ══ -->
+<svg class="icon-defs" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- 原子/分子 -->
+    <symbol id="i-atom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+      <circle cx="12" cy="12" r="2"/>
+      <ellipse cx="12" cy="12" rx="10" ry="3.5"/>
+      <ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(60 12 12)"/>
+      <ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(120 12 12)"/>
+    </symbol>
+    <!-- 叶片 / 降解 -->
+    <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+      <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+    </symbol>
+    <!-- 温度计 -->
+    <symbol id="i-thermo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+      <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0Z"/>
+      <line x1="11.5" y1="7" x2="13" y2="7"/>
+      <line x1="11.5" y1="10" x2="13" y2="10"/>
+    </symbol>
+    <!-- 水波 -->
+    <symbol id="i-wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+      <path d="M2 7c.6.5 1.2 1 2.5 1C7 8 7 6 9.5 6c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2"/>
+      <path d="M2 12c.6.5 1.2 1 2.5 1C7 13 7 11 9.5 11c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2"/>
+      <path d="M2 17c.6.5 1.2 1 2.5 1C7 18 7 16 9.5 16c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2"/>
+    </symbol>
+    <!-- 显微镜 -->
+    <symbol id="i-micro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 18h8M3 21h18M14 21v-4"/>
+      <path d="m9 3 2 2-5 5-2-2Z"/>
+      <path d="m14 8 2 2"/>
+      <path d="m11 5 4 4"/>
+      <circle cx="8" cy="11.5" r="3.5"/>
+    </symbol>
+    <!-- 烧瓶 -->
+    <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 3h6M10 3v6l-5.2 9.2A1 1 0 0 0 5.7 20h12.6a1 1 0 0 0 .9-1.5L14 9V3"/>
+      <circle cx="15" cy="16" r="1" fill="currentColor" stroke="none"/>
+      <circle cx="9.5" cy="14.5" r=".7" fill="currentColor" stroke="none"/>
+    </symbol>
+    <!-- 闪光/AI -->
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2.5 10.1 8.6a2 2 0 0 1-1.3 1.3L2.5 12l6.3 2.1a2 2 0 0 1 1.3 1.3L12 21.5l1.9-6.1a2 2 0 0 1 1.3-1.3L21.5 12l-6.3-2.1a2 2 0 0 1-1.3-1.3Z"/>
+      <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M5 3v3M3 5h3M19 18v3M17 20h3"/>
+    </symbol>
+    <!-- 文档 -->
+    <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+      <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
+    </symbol>
+    <!-- 图表 -->
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 3v18h18"/>
+      <path d="m7 16 4-4 4 4 4-4"/>
+    </symbol>
+    <!-- 盾牌/安全 -->
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+      <path d="m9 12 2 2 4-4"/>
+    </symbol>
+    <!-- DNA/螺旋 -->
+    <symbol id="i-dna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+      <path d="M2 15c6.667-6 13.333 0 20-6"/>
+      <path d="M9 22c1.8-2 2.5-4 2.8-6"/>
+      <path d="M13 2c-1.8 2-2.5 4-2.8 6"/>
+      <path d="m2 9 20 6"/>
+      <path d="M2 9c.64.3 1.27.55 1.9.75"/>
+      <path d="M20 15c-.64-.3-1.27-.55-1.9-.75"/>
+    </symbol>
+    <!-- 眼睛/预览 -->
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </symbol>
+    <!-- 对勾 -->
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </symbol>
+    <!-- 箭头右 -->
+    <symbol id="i-arrow-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14M12 5l7 7-7 7"/>
+    </symbol>
+    <!-- 导出 -->
+    <symbol id="i-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="17 8 12 3 7 8"/>
+      <line x1="12" y1="3" x2="12" y2="15"/>
+    </symbol>
+    <!-- 漏斗/筛选 -->
+    <symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ══ 极光背景 ══ -->
+<div class="aurora">
+  <div class="aurora-blob b1"></div>
+  <div class="aurora-blob b2"></div>
+  <div class="aurora-blob b3"></div>
+</div>
+<div class="dot-grid"></div>
+<!-- ══ 粒子层 ══ -->
+<div class="particles" id="particles"></div>
+
+<!-- ══ 顶部进度条 ══ -->
+<div id="top-bar"></div>
+
+<!-- ══ 导航 ══ -->
+<nav>
+  <a class="logo" href="#">
+    <div class="logo-mark">
+      <svg><use href="#i-atom"/></svg>
+    </div>
+    <div class="logo-text">
+      <h1>神剂妙算</h1>
+      <span>AI Ionic Liquid Design · v2.0</span>
+    </div>
+  </a>
+  <div class="nav-center">
+    <a href="#" onclick="goHome(event)">首页</a>
+    <a href="#features">技术体系</a>
+    <a href="javascript:void(0)" onclick="scrollRes()">筛选结果</a>
+  </div>
+  <div class="nav-pill">
+    <div class="live-dot"></div>
+    推理引擎在线
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════
+     Hero
+══════════════════════════════════════════════ -->
+<div class="page">
+<section id="hero">
+  <div class="hero-glow"></div>
+
+  <div class="hero-eyebrow">
+    <svg width="14" height="14"><use href="#i-spark"/></svg>
+    AI 推荐引擎已就绪 · 候选池 164 万+ 种离子液体
+  </div>
+
+  <h1>神剂妙算</h1>
+  <h2>面向难溶性药物的离子液体 AI 自主设计平台</h2>
+
+  <div class="hero-tags">
+    <span class="hero-tag">cVAE 分子生成</span>
+    <span class="hero-tag">QSPR 多属性预测</span>
+    <span class="hero-tag">序贯绿色筛选</span>
+    <span class="hero-tag">R² 0.976</span>
+    <span class="hero-tag">1,640,507 候选对</span>
+  </div>
+
+  <div class="input-card">
+    <div class="input-header">
+      <div class="ibox"><svg><use href="#i-atom"/></svg></div>
+      <span>输入目标药物分子 SMILES 结构式，AI 将为您匹配最佳离子液体溶剂</span>
+    </div>
+    <div class="smiles-wrap">
+      <input class="smiles-input" id="smiles-input" type="text"
+        value="C1=C2C3=C(C(=C1O)O)OC(=O)C4=CC(=C(C(=C43)OC2=O)O)O"
+        placeholder="请输入 SMILES…">
+      <button class="prev-btn" onclick="previewMol()">
+        <svg><use href="#i-eye"/></svg>预览结构
+      </button>
+    </div>
+    <div class="mol-frame" id="mol-frame">
+      <div class="mol-frame-hint">
+        <svg><use href="#i-atom"/></svg>点击"预览结构"以渲染药物分子
+      </div>
+    </div>
+    <button class="cta-btn" id="cta-btn" onclick="startScreen()">
+      <div class="shimmer"></div>
+      <div class="cta-btn-inner">
+        <svg><use href="#i-spark"/></svg>
+        启动 AI 智能筛选
+        <svg><use href="#i-arrow-r"/></svg>
+      </div>
+    </button>
+  </div>
+
+  <!-- 平台统计条 -->
+  <div class="hero-stats">
+    <div class="hstat">
+      <div class="hstat-num">1.64M+</div>
+      <div class="hstat-lbl">候选离子液体对</div>
+    </div>
+    <div class="hstat">
+      <div class="hstat-num">5</div>
+      <div class="hstat-lbl">AI 预测模型</div>
+    </div>
+    <div class="hstat">
+      <div class="hstat-num">R²&nbsp;0.976</div>
+      <div class="hstat-lbl">溶解度预测精度</div>
+    </div>
+    <div class="hstat">
+      <div class="hstat-num">0.004%</div>
+      <div class="hstat-lbl">严格通过率</div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ══════════════════════════════════════════════
+     加载动画
+══════════════════════════════════════════════ -->
+<section id="loading-section">
+  <div class="radar-wrap">
+    <div class="radar-ring"></div>
+    <div class="radar-ring"></div>
+    <div class="radar-ring"></div>
+    <div class="radar-core">
+      <svg><use href="#i-spark"/></svg>
+    </div>
+  </div>
+  <div class="ai-status-text" id="ai-status-txt">AI 分析引擎启动中…</div>
+  <div class="steps-wrap" id="steps-wrap">
+    <div class="step-row" id="s0">
+      <div class="step-dot"><svg><use href="#i-atom"/></svg></div>
+      <div class="step-text">分子特征提取与编码</div>
+      <div class="step-count">3,732 ions</div>
+    </div>
+    <div class="step-row" id="s1">
+      <div class="step-dot"><svg><use href="#i-leaf"/></svg></div>
+      <div class="step-text">生物降解性筛选</div>
+      <div class="step-count">1,640,507 pairs</div>
+    </div>
+    <div class="step-row" id="s2">
+      <div class="step-dot"><svg><use href="#i-thermo"/></svg></div>
+      <div class="step-text">室温液态预测（熔点）</div>
+      <div class="step-count">Stacking 集成</div>
+    </div>
+    <div class="step-row" id="s3">
+      <div class="step-dot"><svg><use href="#i-wave"/></svg></div>
+      <div class="step-text">生态毒性筛选 EC₅₀ &gt; 1000 mg/L</div>
+      <div class="step-count">TabM 模型</div>
+    </div>
+    <div class="step-row" id="s4">
+      <div class="step-dot"><svg><use href="#i-micro"/></svg></div>
+      <div class="step-text">细胞毒性筛选 CC₅₀ &gt; 32 µg/mL</div>
+      <div class="step-count">XGBoost</div>
+    </div>
+    <div class="step-row" id="s5">
+      <div class="step-dot"><svg><use href="#i-flask"/></svg></div>
+      <div class="step-text">溶解度预测与最优排序</div>
+      <div class="step-count">TabM-packed</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     结果区
+══════════════════════════════════════════════ -->
+<section id="results-section">
+
+  <div class="result-intro">
+    <div class="check-anim">
+      <svg><use href="#i-check"/></svg>
+    </div>
+    <h2>AI 筛选完成</h2>
+    <p>从 1,640,507 种候选组合中，精准识别出 <strong style="color:var(--teal)">70</strong> 种满足全部绿色药学标准的离子液体</p>
+  </div>
+
+  <!-- 药物信息 -->
+  <div class="drug-card">
+    <div class="drug-mol-wrap" id="drug-mol-wrap">
+      <svg style="width:18px;opacity:.3"><use href="#i-atom"/></svg>
+    </div>
+    <div>
+      <div class="drug-meta-title" id="drug-name-d">鞣花酸 (Ellagic Acid)</div>
+      <div class="drug-tags">
+        <span class="dtag b">C₁₄H₆O₈</span>
+        <span class="dtag t">MW 302.19 g/mol</span>
+        <span class="dtag a">BCS IV 类难溶药物</span>
+        <span class="dtag p">天然多酚</span>
+      </div>
+      <div class="drug-smiles-txt" id="drug-smiles-d"></div>
+    </div>
+  </div>
+
+  <!-- 统计卡 -->
+  <div class="stats-row">
+    <div class="stat-card c-blue">
+      <div class="stat-card-top"></div>
+      <div class="stat-icon-box"><svg><use href="#i-filter"/></svg></div>
+      <div class="stat-num" id="sn-total">0</div>
+      <div class="stat-label">总筛选候选对</div>
+      <div class="stat-sub">cVAE 离子液体数据库</div>
+    </div>
+    <div class="stat-card c-purple">
+      <div class="stat-card-top"></div>
+      <div class="stat-icon-box"><svg><use href="#i-shield"/></svg></div>
+      <div class="stat-num" id="sn-passed">0</div>
+      <div class="stat-label">通过全部绿色过滤</div>
+      <div class="stat-sub">4 项严格筛选标准</div>
+    </div>
+    <div class="stat-card c-amber">
+      <div class="stat-card-top"></div>
+      <div class="stat-icon-box"><svg><use href="#i-chart"/></svg></div>
+      <div class="stat-num">0.004%</div>
+      <div class="stat-label">综合筛选通过率</div>
+      <div class="stat-sub">严苛筛选 · 精准推荐</div>
+    </div>
+  </div>
+
+  <!-- 结果列表 -->
+  <div class="sec-title">
+    <div class="sec-title-bar"></div>
+    AI 推荐候选离子液体
+    <span class="sec-title-badge">Top 10 / 70</span>
+  </div>
+  <div class="il-list" id="il-list"></div>
+
+  <!-- 报告卡 -->
+  <div class="report-section">
+    <div class="report-card">
+      <div class="report-card-inner">
+        <div class="report-icon-big">
+          <svg><use href="#i-doc"/></svg>
+        </div>
+        <div class="report-text">
+          <h3>生成专业分析报告</h3>
+          <p>一键导出包含分子结构、理化参数、绿色指标、AI 推荐理由的完整报告，支持浏览器打印为 PDF，适用于学术发表与产业决策。</p>
+        </div>
+        <div class="report-actions">
+          <a class="rpt-btn primary" href="/report" target="_blank" onclick="rippleEffect(event)">
+            <svg><use href="#i-doc"/></svg>生成 PDF 报告
+          </a>
+          <a class="rpt-btn secondary" href="/report" target="_blank">
+            <svg><use href="#i-export"/></svg>在线查看
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ══════════════════════════════════════════════
+     技术特性
+══════════════════════════════════════════════ -->
+<section id="features">
+  <div class="feat-header">
+    <h2>核心技术体系</h2>
+    <p>四大技术模块协同驱动，实现从分子生成到绿色筛选的全流程 AI 自动化</p>
+  </div>
+  <div class="feat-grid">
+    <div class="feat-card">
+      <div class="feat-icon-wrap"><svg><use href="#i-dna"/></svg></div>
+      <div class="feat-title">cVAE 分子生成</div>
+      <div class="feat-desc">条件变分自编码器以目标药物为条件，定向生成阳/阴离子各 3000+ 候选，构建 164 万+候选组合库</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon-wrap"><svg><use href="#i-chart"/></svg></div>
+      <div class="feat-title">多属性 QSPR 预测</div>
+      <div class="feat-desc">TabM / XGBoost / Stacking 五大模型覆盖溶解度、熔点、生物降解性、生态毒性、细胞毒性全谱预测</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon-wrap"><svg><use href="#i-leaf"/></svg></div>
+      <div class="feat-title">绿色序贯筛选</div>
+      <div class="feat-desc">四步序贯过滤——易降解 → 室温液态 → EC₅₀ > 1000 mg/L → CC₅₀ > 32 µg/mL，精准定位绿色 IL</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon-wrap"><svg><use href="#i-doc"/></svg></div>
+      <div class="feat-title">专业报告输出</div>
+      <div class="feat-desc">一键生成含分子结构图、理化数据表、AI 推荐理由的完整报告，R² 精度 0.976，支持科研决策</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2025 神剂妙算 · 浙江省第十四届"挑战杯"参赛项目 · 浙江中医药大学
+</footer>
+</div><!-- .page -->
+
+<script>
+/* ── 全局数据 ── */
+let _screenData = null;
+
+/* ── 预览分子 ── */
+function previewMol(){
+  const s = document.getElementById('smiles-input').value.trim();
+  if(!s) return;
+  const frame = document.getElementById('mol-frame');
+  frame.innerHTML = '<div class="mol-frame-hint"><svg style="width:16px;opacity:.5"><use href="#i-atom"/></svg> 渲染中…</div>';
+  fetch('/api/mol_svg?smiles='+encodeURIComponent(s)+'&w=640&h=320')
+    .then(r=>r.text())
+    .then(svg=>{frame.innerHTML=svg})
+    .catch(()=>{frame.innerHTML='<div class="mol-frame-hint" style="color:var(--red)">SMILES 解析失败，请检查格式</div>'});
+}
+window.addEventListener('DOMContentLoaded', previewMol);
+
+/* ── 进度条 ── */
+let _barVal = 0;
+function setBar(pct){
+  const bar = document.getElementById('top-bar');
+  bar.style.display='block';
+  bar.style.width = pct + '%';
+}
+function hideBar(){ document.getElementById('top-bar').style.display='none' }
+
+/* ── 筛选主流程 ── */
+async function startScreen(){
+  const smiles = document.getElementById('smiles-input').value.trim();
+  if(!smiles){ alert('请输入 SMILES 结构式'); return; }
+
+  // 切换到 loading
+  document.getElementById('hero').style.display='none';
+  document.getElementById('results-section').style.display='none';
+  document.getElementById('loading-section').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+  setBar(5);
+
+  // 步骤动画时序
+  const steps = [0,1,2,3,4,5].map(i=>document.getElementById('s'+i));
+  const statTxts = [
+    'AI 分析引擎启动，正在解析 SMILES…',
+    '正在评估 164 万+ 对的生物降解性…',
+    '正在预测室温液态概率（熔点）…',
+    '生态毒性 EC₅₀ 模型推理中…',
+    '细胞毒性 CC₅₀ 模型推理中…',
+    '溶解度排序中，输出最优候选…',
+  ];
+  const barVals = [10, 28, 46, 64, 78, 92];
+  const delays  = [400, 1300, 2300, 3300, 4300, 5300];
+
+  const statusEl = document.getElementById('ai-status-txt');
+  delays.forEach((d,i)=>{
+    setTimeout(()=>{
+      if(i>0){steps[i-1].classList.remove('active');steps[i-1].classList.add('done')}
+      steps[i].classList.add('active');
+      statusEl.textContent = statTxts[i];
+      setBar(barVals[i]);
+    }, d);
+  });
+
+  // 请求 API
+  const resp = await fetch('/api/screen',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({smiles}),
+  });
+  const data = await resp.json();
+  _screenData = data;
+
+  // 等动画结束
+  await new Promise(r=>setTimeout(r,6200));
+  steps[5].classList.remove('active');steps[5].classList.add('done');
+  statusEl.textContent='✦ 筛选完成，已识别 70 种最优绿色离子液体';
+  setBar(100);
+  await new Promise(r=>setTimeout(r,700));
+
+  // 显示结果
+  document.getElementById('loading-section').style.display='none';
+  renderResults(data);
+  document.getElementById('results-section').style.display='block';
+  hideBar();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ── 数字动画 ── */
+function countUp(el, target, dur=1400, fmt){
+  const s = Date.now();
+  function step(){
+    const p = Math.min((Date.now()-s)/dur, 1);
+    const e = 1-Math.pow(1-p,4);
+    el.textContent = fmt(Math.round(target*e));
+    if(p<1) requestAnimationFrame(step);
+    else el.textContent = fmt(target);
+  }
+  requestAnimationFrame(step);
+}
+function fmtBig(n){ return n.toLocaleString('zh-CN') }
+
+/* ── 渲染结果 ── */
+function renderResults(data){
+  document.getElementById('drug-smiles-d').textContent = data.drug_smiles;
+  loadSvg('drug-mol-wrap', data.drug_smiles, 190, 130);
+  setTimeout(()=>{
+    countUp(document.getElementById('sn-total'),  data.total_screened, 1500, fmtBig);
+    countUp(document.getElementById('sn-passed'), data.total_passed,   900, fmtBig);
+  }, 200);
+
+  const list = document.getElementById('il-list');
+  list.innerHTML='';
+  data.results.forEach((il,idx)=>{
+    const card = buildCard(il, idx);
+    card.style.animationDelay = (idx*55)+'ms';
+    list.appendChild(card);
+    setTimeout(()=>{
+      loadSvg('cs-'+idx, il.cation_smiles, 140, 110);
+      loadSvg('as-'+idx, il.anion_smiles,  140, 110);
+    }, idx*70 + 400);
+  });
+}
+
+/* ── 加载 SVG ── */
+function loadSvg(id, smiles, w, h){
+  const el = document.getElementById(id);
+  if(!el) return;
+  fetch(`/api/mol_svg?smiles=${encodeURIComponent(smiles)}&w=${w*2}&h=${h*2}`)
+    .then(r=>r.text())
+    .then(svg=>{ el.innerHTML=svg; })
+    .catch(()=>{});
+}
+
+/* ── 构建 IL 卡片 ── */
+function buildCard(il, idx){
+  const biodegPct = Math.round(il.biodeg_prob*100);
+  const rtilPct   = Math.round(il.rtil_prob*100);
+  const ec50 = il.EC50_mg_L >= 10000 ? (il.EC50_mg_L/1000).toFixed(1)+'k' : Math.round(il.EC50_mg_L)+'';
+  const cc50 = il.CC50_ug_mL >= 1000 ? (il.CC50_ug_mL/1000).toFixed(1)+'k' : Math.round(il.CC50_ug_mL)+'';
+  const sol  = il.sol_mol_L.toFixed(4);
+
+  const c = document.createElement('div');
+  c.className = 'il-card';
+  c.setAttribute('data-rank', il.rank);
+  c.innerHTML = `
+    <div class="il-card-head">
+      <div class="rank-num">${il.rank}</div>
+      <div class="il-card-head-info">
+        <h4>${il.cation_name}</h4>
+        <p>${il.anion_name}</p>
+      </div>
+      <div class="il-head-sol">
+        <div class="sol-lbl">鞣花酸溶解度</div>
+        <div class="sol-val">${sol}</div>
+        <div class="sol-unit">mol / L</div>
+      </div>
+    </div>
+    <div class="il-card-body">
+      <div class="mol-pair">
+        <div class="mol-half cat">
+          <div class="mol-half-img" id="cs-${idx}">
+            <svg style="width:18px;opacity:.2"><use href="#i-atom"/></svg>
+          </div>
+          <div class="mol-half-lbl">阳离子</div>
+        </div>
+        <div class="mol-half ani">
+          <div class="mol-half-img" id="as-${idx}">
+            <svg style="width:18px;opacity:.2"><use href="#i-atom"/></svg>
+          </div>
+          <div class="mol-half-lbl">阴离子</div>
+        </div>
+      </div>
+      <div class="prop-area">
+        <div class="prop-cell">
+          <div class="prop-cell-top">
+            <div class="prop-icon green"><svg><use href="#i-leaf"/></svg></div>
+            <div class="prop-nm">生物降解概率</div>
+          </div>
+          <div class="prop-val green">${biodegPct}%</div>
+          <div class="prop-bar-wrap">
+            <div class="prop-bar" style="width:0%;background:var(--green)" data-target="${biodegPct}"></div>
+          </div>
+        </div>
+        <div class="prop-cell">
+          <div class="prop-cell-top">
+            <div class="prop-icon blue"><svg><use href="#i-thermo"/></svg></div>
+            <div class="prop-nm">室温液态概率</div>
+          </div>
+          <div class="prop-val blue">${rtilPct}%</div>
+          <div class="prop-bar-wrap">
+            <div class="prop-bar" style="width:0%;background:var(--blue)" data-target="${rtilPct}"></div>
+          </div>
+        </div>
+        <div class="prop-cell">
+          <div class="prop-cell-top">
+            <div class="prop-icon amber"><svg><use href="#i-wave"/></svg></div>
+            <div class="prop-nm">EC₅₀ (生态)</div>
+          </div>
+          <div class="prop-val amber">${ec50} mg/L</div>
+        </div>
+        <div class="prop-cell">
+          <div class="prop-cell-top">
+            <div class="prop-icon purple"><svg><use href="#i-micro"/></svg></div>
+            <div class="prop-nm">CC₅₀ (细胞)</div>
+          </div>
+          <div class="prop-val" style="color:var(--purple)">${cc50} µg/mL</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // 进度条动画（IntersectionObserver）
+  const observer = new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      if(!entry.isIntersecting) return;
+      c.querySelectorAll('.prop-bar').forEach(bar=>{
+        setTimeout(()=>{ bar.style.width = bar.dataset.target + '%'; }, 100);
+      });
+      observer.unobserve(entry.target);
+    });
+  }, {threshold:.2});
+  observer.observe(c);
+
+  return c;
+}
+
+/* ── 报告按钮水波 ── */
+function rippleEffect(e){
+  const btn = e.currentTarget;
+  const r = document.createElement('span');
+  r.className='ripple';
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height)*2;
+  r.style.cssText=`width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px`;
+  btn.appendChild(r);
+  setTimeout(()=>r.remove(), 700);
+}
+
+function scrollRes(){
+  const r = document.getElementById('results-section');
+  if(r.style.display!=='none') r.scrollIntoView({behavior:'smooth'});
+}
+
+function goHome(e){
+  e.preventDefault();
+  document.getElementById('results-section').style.display='none';
+  document.getElementById('loading-section').style.display='none';
+  document.getElementById('hero').style.display='';
+  hideBar();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* 浮动粒子 */
+(function(){
+  const c = document.getElementById('particles');
+  if(!c) return;
+  for(let i=0;i<22;i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const sz = Math.random()*2.5+1;
+    p.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;`
+      + `animation-duration:${Math.random()*14+10}s;`
+      + `animation-delay:${-Math.random()*24}s;`
+      + `opacity:${Math.random()*.35+.08}`;
+    c.appendChild(p);
+  }
+})();
+</script>
+</body>
+</html>

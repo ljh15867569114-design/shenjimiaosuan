@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>神剂妙算 · 专业分析报告</title>
+<style>
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff !important; }
+  .page-break { page-break-before: always; }
+  .card, .il-detail-card { break-inside: avoid; }
+  .top-bar { display: none !important; }
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', Arial, sans-serif;
+  background: #eef2f9;
+  color: #1a2340;
+  line-height: 1.6;
+}
+
+/* ── Top Bar ── */
+.top-bar {
+  background: linear-gradient(90deg, #080f2a, #0e2472, #091e40);
+  padding: 13px 40px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+  border-bottom: 1px solid rgba(59,130,246,.2);
+  backdrop-filter: blur(10px);
+}
+.top-bar-logo { display: flex; align-items: center; gap: 12px; }
+.top-bar-logo .mark {
+  width: 36px; height: 36px; border-radius: 9px;
+  background: linear-gradient(135deg, #2563eb, #06b6d4);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 14px rgba(37,99,235,.45);
+}
+.top-bar-logo .mark svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; }
+.top-bar-title { font-size: 17px; font-weight: 800; color: #fff; letter-spacing: 3px; }
+.top-bar-sub { font-size: 11px; color: #60a5fa; margin-left: 6px; letter-spacing: .5px; }
+.print-btn {
+  display: flex; align-items: center; gap: 8px;
+  background: linear-gradient(90deg, #1d4ed8, #0891b2);
+  color: #fff; border: none; border-radius: 9px;
+  padding: 9px 22px; font-size: 13px; font-weight: 600;
+  cursor: pointer; letter-spacing: .5px;
+  box-shadow: 0 4px 16px rgba(29,78,216,.4);
+  transition: opacity .2s, transform .15s, box-shadow .2s;
+}
+.print-btn:hover { opacity: .9; transform: translateY(-1px); box-shadow: 0 6px 22px rgba(29,78,216,.55); }
+.print-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+/* ── Container ── */
+.container { max-width: 980px; margin: 0 auto; padding: 36px 24px 60px; }
+
+/* ── Cover ── */
+.cover {
+  border-radius: 20px; overflow: hidden;
+  margin-bottom: 24px;
+  background: linear-gradient(135deg, #040d24 0%, #0b1e6b 50%, #061f3a 100%);
+  box-shadow: 0 24px 64px rgba(4,13,36,.45), 0 0 0 1px rgba(59,130,246,.15);
+  position: relative;
+}
+.cover-orb1 {
+  position: absolute; right: -100px; top: -100px;
+  width: 480px; height: 480px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(59,130,246,.18), transparent 65%);
+  pointer-events: none;
+}
+.cover-orb2 {
+  position: absolute; left: -60px; bottom: -80px;
+  width: 360px; height: 360px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(6,182,212,.13), transparent 65%);
+  pointer-events: none;
+}
+.cover-grid {
+  position: absolute; right: 0; top: 0; bottom: 0; width: 40%;
+  opacity: .055;
+  background-image:
+    linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: linear-gradient(to left, black, transparent);
+}
+.cover-inner { position: relative; z-index: 1; padding: 52px 60px 48px; }
+.cover-badge {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: rgba(59,130,246,.15); border: 1px solid rgba(59,130,246,.3);
+  border-radius: 20px; padding: 5px 16px; font-size: 11.5px;
+  color: #93c5fd; margin-bottom: 26px; letter-spacing: .5px;
+}
+.cover-badge-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: #60a5fa;
+  animation: blink 2s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.25} }
+.cover-line {
+  width: 56px; height: 3px; border-radius: 2px;
+  background: linear-gradient(90deg, #3b82f6, #06b6d4);
+  margin-bottom: 22px;
+}
+.cover h1 {
+  font-size: 58px; font-weight: 900; letter-spacing: 7px; line-height: 1;
+  background: linear-gradient(135deg, #fff 25%, #bfdbfe 60%, #67e8f9);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 10px;
+  filter: drop-shadow(0 0 30px rgba(59,130,246,.3));
+}
+.cover h2 {
+  font-size: 15px; color: #7dd3fc; font-weight: 400; letter-spacing: .5px; margin-bottom: 36px;
+}
+.cover-divider { height: 1px; background: rgba(255,255,255,.09); margin-bottom: 28px; }
+.cover-meta {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 0;
+}
+.cmi-label { font-size: 10.5px; color: #475569; letter-spacing: .8px; text-transform: uppercase; margin-bottom: 4px; }
+.cmi-value { font-size: 14px; color: #cbd5e1; font-weight: 600; }
+
+/* ── Cards ── */
+.card {
+  background: #fff;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  overflow: hidden;
+  box-shadow: 0 2px 16px rgba(10,30,80,.07), 0 0 0 1px rgba(59,130,246,.07);
+}
+.card-head {
+  padding: 18px 28px;
+  display: flex; align-items: center; gap: 14px;
+  border-bottom: 1px solid #f1f5f9;
+  background: linear-gradient(90deg, #fafcff, #f8fbff);
+}
+.ch-icon {
+  width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.ch-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ch-icon.blue  { background: #eff6ff; color: #1d4ed8; }
+.ch-icon.teal  { background: #f0fdfa; color: #0d9488; }
+.ch-icon.purple{ background: #f5f3ff; color: #6d28d9; }
+.ch-icon.green { background: #f0fdf4; color: #15803d; }
+.ch-icon.orange{ background: #fff7ed; color: #c2410c; }
+.ch-title { font-size: 15px; font-weight: 700; color: #1e3a8a; letter-spacing: .2px; }
+.ch-sub   { font-size: 11.5px; color: #94a3b8; margin-top: 1px; }
+.card-body { padding: 24px 28px; }
+
+/* ── Drug Info ── */
+.drug-row { display: flex; gap: 24px; align-items: flex-start; }
+.drug-mol {
+  width: 200px; height: 148px; flex-shrink: 0;
+  border: 1px solid #e2e8f0; border-radius: 10px;
+  background: linear-gradient(135deg, #f8faff, #f0f6ff);
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.drug-mol img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.drug-table { width: 100%; border-collapse: collapse; }
+.drug-table tr { border-bottom: 1px solid #f1f5f9; }
+.drug-table tr:last-child { border-bottom: none; }
+.drug-table td { padding: 7px 0; font-size: 13px; vertical-align: top; }
+.drug-table td:first-child { color: #64748b; white-space: nowrap; width: 90px; font-size: 11.5px; padding-top: 9px; }
+.drug-table td:last-child { color: #1e293b; font-weight: 500; word-break: break-all; }
+
+/* ── Flow Steps ── */
+.flow-step {
+  display: flex; gap: 0; align-items: stretch; margin-bottom: 0;
+}
+.flow-left {
+  display: flex; flex-direction: column; align-items: center;
+  width: 50px; flex-shrink: 0;
+}
+.flow-num {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 14px; color: #fff;
+  flex-shrink: 0; position: relative; z-index: 1;
+}
+.fn0 { background: linear-gradient(135deg,#6366f1,#8b5cf6); box-shadow:0 4px 12px rgba(99,102,241,.35); }
+.fn1 { background: linear-gradient(135deg,#16a34a,#22c55e); box-shadow:0 4px 12px rgba(22,163,74,.35); }
+.fn2 { background: linear-gradient(135deg,#1d4ed8,#3b82f6); box-shadow:0 4px 12px rgba(29,78,216,.35); }
+.fn3 { background: linear-gradient(135deg,#b45309,#f59e0b); box-shadow:0 4px 12px rgba(180,83,9,.35); }
+.fn4 { background: linear-gradient(135deg,#dc2626,#ef4444); box-shadow:0 4px 12px rgba(220,38,38,.35); }
+.fn5 { background: linear-gradient(135deg,#0891b2,#06b6d4); box-shadow:0 4px 12px rgba(8,145,178,.35); }
+.flow-vline {
+  width: 2px; flex: 1; margin: 5px 0;
+  background: linear-gradient(to bottom, #e2e8f0 70%, transparent);
+}
+.flow-step:last-child .flow-vline { display: none; }
+.flow-content { flex: 1; padding: 2px 0 22px 18px; }
+.flow-content h4 { font-size: 13.5px; font-weight: 700; color: #1e293b; margin-bottom: 3px; }
+.flow-content p  { font-size: 12.5px; color: #64748b; line-height: 1.65; }
+.flow-result { flex-shrink: 0; padding: 2px 0 22px 16px; text-align: right; min-width: 80px; }
+.fr-num { font-size: 21px; font-weight: 900; color: #1d4ed8; line-height: 1.1; }
+.fr-lbl { font-size: 11px; color: #94a3b8; }
+
+/* ── Result Table ── */
+.result-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.result-table thead { background: linear-gradient(90deg, #eff6ff, #f0fdfa); }
+.result-table th {
+  padding: 11px 12px; text-align: left;
+  color: #1e40af; font-size: 11.5px; font-weight: 700; letter-spacing: .3px;
+  white-space: nowrap; border-bottom: 2px solid #bfdbfe;
+}
+.result-table td {
+  padding: 10px 12px; border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle; color: #334155;
+}
+.result-table tbody tr:last-child td { border-bottom: none; }
+.result-table tbody tr:nth-child(even) td { background: #fafbff; }
+.result-table tbody tr:hover td { background: #eff6ff; }
+.rk-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 8px;
+  font-weight: 800; font-size: 13px;
+}
+.rb1 { background: linear-gradient(135deg,#fde68a,#f59e0b); color: #7c2d00; }
+.rb2 { background: linear-gradient(135deg,#e2e8f0,#cbd5e1); color: #1e293b; }
+.rb3 { background: linear-gradient(135deg,#fcd9b0,#d97706); color: #431407; }
+.rbn { background: #eff6ff; color: #1d4ed8; }
+.chip-g { background:#dcfce7;color:#15803d;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;display:inline-block; }
+.chip-b { background:#dbeafe;color:#1d4ed8;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;display:inline-block; }
+.vg { color:#15803d;font-weight:700; }
+.vb { color:#1d4ed8;font-weight:600; }
+
+/* ── IL Detail Cards ── */
+.il-detail-card {
+  border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden;
+  margin-bottom: 20px;
+  box-shadow: 0 3px 12px rgba(10,30,80,.07);
+}
+.il-detail-card:last-child { margin-bottom: 0; }
+.il-dh {
+  padding: 14px 20px;
+  display: flex; align-items: center; gap: 14px;
+  position: relative; overflow: hidden;
+}
+.il-dh::after {
+  content: '';
+  position: absolute; right: -80px; top: -60px;
+  width: 200px; height: 200px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.12), transparent 65%);
+  pointer-events: none;
+}
+.dh-rk1 { background: linear-gradient(90deg,#78350f,#b45309); }
+.dh-rk2 { background: linear-gradient(90deg,#1e293b,#1e3a8a); }
+.dh-rk3 { background: linear-gradient(90deg,#7c2d12,#c2410c); }
+.dh-rkn { background: linear-gradient(90deg,#1e3a8a,#1d4ed8); }
+.il-rk-box {
+  width: 44px; height: 44px; border-radius: 11px; flex-shrink: 0;
+  background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.22);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 900; color: #fff;
+}
+.il-dh-info h4 { font-size: 14.5px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+.il-dh-info p  { font-size: 12px; color: rgba(255,255,255,.6); }
+.il-sol-r { margin-left: auto; text-align: right; flex-shrink: 0; position: relative; z-index: 1; }
+.il-sol-r .sv { font-size: 26px; font-weight: 900; color: #fff; line-height: 1; }
+.il-sol-r .su { font-size: 11px; color: rgba(255,255,255,.55); }
+
+.il-detail-body {
+  display: grid; grid-template-columns: 1fr 1fr 170px; gap: 0;
+}
+.mol-pane {
+  padding: 16px; border-right: 1px solid #f1f5f9;
+}
+.mol-pane:last-of-type { border-right: none; }
+.mol-img {
+  height: 112px; border-radius: 8px;
+  background: linear-gradient(135deg, #f8faff, #f0f6ff);
+  border: 1px solid #e2e8f0;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+  margin-bottom: 9px;
+}
+.mol-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.mol-lbl { font-size: 11.5px; color: #64748b; text-align: center; }
+.mol-lbl strong { display: block; color: #1e40af; font-size: 12px; margin-bottom: 1px; }
+
+.props-pane {
+  padding: 14px; border-left: 1px solid #f1f5f9;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.prop-it {
+  background: linear-gradient(135deg, #f8faff, #f0fdfa);
+  border: 1px solid #e8eef8; border-radius: 8px; padding: 8px 11px;
+}
+.prop-it .pn { font-size: 10.5px; color: #64748b; margin-bottom: 2px; }
+.prop-it .pv { font-size: 15px; font-weight: 800; color: #1d4ed8; }
+.prop-it .pv.g { color: #15803d; }
+.prop-it .pv.a { color: #d97706; }
+.prop-it .pv.p { color: #7c3aed; }
+
+/* ── Conclusion ── */
+.concl {
+  background: linear-gradient(135deg, #f0f9ff, #f0fdf4);
+  border: 1px solid #bae6fd; border-left: 4px solid #2563eb;
+  border-radius: 0 12px 12px 0; padding: 22px 26px;
+}
+.concl p { font-size: 13.5px; line-height: 1.85; color: #1e293b; margin-bottom: 12px; }
+.concl p:last-child { margin-bottom: 0; }
+.concl strong { color: #1d4ed8; }
+.concl em { color: #0d9488; font-style: normal; font-weight: 600; }
+
+/* ── Footer ── */
+.rpt-footer {
+  text-align: center; padding: 22px 0 0;
+  color: #94a3b8; font-size: 12px;
+  border-top: 1px solid #e2e8f0; margin-top: 20px;
+}
+
+@media (max-width: 700px) {
+  .il-detail-body { grid-template-columns: 1fr 1fr; }
+  .props-pane { grid-column: 1/-1; flex-direction: row; flex-wrap: wrap; }
+  .drug-row { flex-direction: column; }
+  .cover-inner { padding: 36px 28px 32px; }
+  .cover h1 { font-size: 38px; }
+  .cover-meta { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="ri-atom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+      <circle cx="12" cy="12" r="2"/>
+      <ellipse cx="12" cy="12" rx="10" ry="3.5"/>
+      <ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(60 12 12)"/>
+      <ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(120 12 12)"/>
+    </symbol>
+    <symbol id="ri-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="6 9 6 2 18 2 18 9"/>
+      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+      <rect x="6" y="14" width="12" height="8"/>
+    </symbol>
+    <symbol id="ri-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 3h6M10 3v6l-5.2 9.2A1 1 0 0 0 5.7 20h12.6a1 1 0 0 0 .9-1.5L14 9V3"/>
+      <circle cx="15" cy="16" r="1" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="ri-flow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/>
+      <path d="M6 21V9a9 9 0 0 0 9 9h3"/>
+    </symbol>
+    <symbol id="ri-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="2"/>
+      <path d="M3 9h18M9 21V9"/>
+    </symbol>
+    <symbol id="ri-detail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+      <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
+    </symbol>
+    <symbol id="ri-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+      <path d="m9 12 2 2 4-4"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- 顶部操作栏 -->
+<div class="top-bar no-print">
+  <div class="top-bar-logo">
+    <div class="mark">
+      <svg><use href="#ri-atom"/></svg>
+    </div>
+    <div>
+      <span class="top-bar-title">神剂妙算</span>
+      <span class="top-bar-sub">AI 分析报告</span>
+    </div>
+  </div>
+  <button class="print-btn" onclick="window.print()">
+    <svg><use href="#ri-print"/></svg>
+    打印 / 保存 PDF
+  </button>
+</div>
+
+<div class="container">
+
+  <!-- ══ 封面 ══ -->
+  <div class="cover">
+    <div class="cover-orb1"></div>
+    <div class="cover-orb2"></div>
+    <div class="cover-grid"></div>
+    <div class="cover-inner">
+      <div class="cover-badge">
+        <span class="cover-badge-dot"></span>
+        AI 分析报告 · 神剂妙算平台 · 2025
+      </div>
+      <div class="cover-line"></div>
+      <h1>神剂妙算</h1>
+      <h2>面向难溶性药物的离子液体 AI 自主设计平台 · 专业分析报告</h2>
+      <div class="cover-divider"></div>
+      <div class="cover-meta">
+        <div><div class="cmi-label">目标药物</div><div class="cmi-value">{{ drug_name }}</div></div>
+        <div><div class="cmi-label">分子式</div><div class="cmi-value">C₁₄H₆O₈</div></div>
+        <div><div class="cmi-label">分子量</div><div class="cmi-value">{{ drug_mw }} g/mol</div></div>
+        <div><div class="cmi-label">候选筛选池</div><div class="cmi-value">1,640,507 对</div></div>
+        <div><div class="cmi-label">生成日期</div><div class="cmi-value">2025-05-14</div></div>
+        <div><div class="cmi-label">平台版本</div><div class="cmi-value">v2.0</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 一、药物信息 ══ -->
+  <div class="card">
+    <div class="card-head">
+      <div class="ch-icon blue"><svg><use href="#ri-flask"/></svg></div>
+      <div>
+        <div class="ch-title">一、目标药物分子信息</div>
+        <div class="ch-sub">Target Drug Molecular Information</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="drug-row">
+        <div class="drug-mol">
+          <img src="/api/mol_svg?smiles={{ drug_smiles | urlencode }}&w=400&h=296"
+               alt="drug structure" onerror="this.style.display='none'">
+        </div>
+        <div style="flex:1">
+          <table class="drug-table">
+            <tr><td>药物名称</td><td>{{ drug_name }}</td></tr>
+            <tr><td>药物分类</td><td>天然多酚类化合物（BCS IV 类难溶药物）</td></tr>
+            <tr><td>分子量</td><td>{{ drug_mw }} g/mol</td></tr>
+            <tr><td>分子式</td><td>C₁₄H₆O₈</td></tr>
+            <tr><td>SMILES</td><td style="font-family:monospace;font-size:11px;word-break:break-all">{{ drug_smiles }}</td></tr>
+            <tr><td>水溶性</td><td>极差（约 0.67 µg/mL），严重限制生物利用度</td></tr>
+            <tr><td>优化策略</td><td>AI 驱动的离子液体定向生成与多属性绿色筛选</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 二、AI 筛选流程 ══ -->
+  <div class="card">
+    <div class="card-head">
+      <div class="ch-icon teal"><svg><use href="#ri-flow"/></svg></div>
+      <div>
+        <div class="ch-title">二、AI 序贯筛选流程</div>
+        <div class="ch-sub">AI Sequential Screening Pipeline</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="flow-step">
+        <div class="flow-left"><div class="flow-num fn0">0</div><div class="flow-vline"></div></div>
+        <div class="flow-content"><h4>候选离子液体数据库构建</h4><p>通过 cVAE 分子生成模型定向生成并结合文献库，构建 3,223 种阳离子 × 509 种阴离子候选池</p></div>
+        <div class="flow-result"><div class="fr-num">1,640,507</div><div class="fr-lbl">总候选对数</div></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-left"><div class="flow-num fn1">1</div><div class="flow-vline"></div></div>
+        <div class="flow-content"><h4>生物降解性筛选（Filter 1）</h4><p>MLP 神经网络（RDKit+MACCS+ECFP6 特征），要求阳离子与阴离子降解概率均 ≥ 50%</p></div>
+        <div class="flow-result"><div class="fr-num">~28%</div><div class="fr-lbl">通过率</div></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-left"><div class="flow-num fn2">2</div><div class="flow-vline"></div></div>
+        <div class="flow-content"><h4>室温液态筛选（Filter 2）</h4><p>Stacking 集成分类器（RF+XGB+LGB+CatBoost），预测熔点 ≤ 25°C，确保室温液态</p></div>
+        <div class="flow-result"><div class="fr-num">~18%</div><div class="fr-lbl">通过率</div></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-left"><div class="flow-num fn3">3</div><div class="flow-vline"></div></div>
+        <div class="flow-content"><h4>生态毒性筛选（Filter 3）</h4><p>TabM 回归模型预测费氏弧菌 EC₅₀，要求 EC₅₀ &gt; 1,000 mg/L，保障生态安全</p></div>
+        <div class="flow-result"><div class="fr-num">~35%</div><div class="fr-lbl">通过率</div></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-left"><div class="flow-num fn4">4</div><div class="flow-vline"></div></div>
+        <div class="flow-content"><h4>细胞毒性筛选（Filter 4）</h4><p>XGBoost 回归预测 HEK293 细胞 CC₅₀，要求 CC₅₀ &gt; 32 µg/mL，保障用药安全</p></div>
+        <div class="flow-result"><div class="fr-num">70</div><div class="fr-lbl">通过对数</div></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-left"><div class="flow-num fn5">5</div></div>
+        <div class="flow-content"><h4>溶解度预测与优选排序（Output）</h4><p>TabM-packed 模型预测鞣花酸在离子液体中的溶解度，按溶解度降序输出最优 Top 10</p></div>
+        <div class="flow-result"><div class="fr-num" style="color:#0d9488">Top 10</div><div class="fr-lbl">最优候选</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 三、综合排名 ══ -->
+  <div class="card">
+    <div class="card-head">
+      <div class="ch-icon purple"><svg><use href="#ri-table"/></svg></div>
+      <div>
+        <div class="ch-title">三、Top 10 候选离子液体综合排名</div>
+        <div class="ch-sub">Comprehensive Ranking of Top 10 Candidate Ionic Liquids</div>
+      </div>
+    </div>
+    <div class="card-body" style="padding:0">
+      <table class="result-table">
+        <thead>
+          <tr>
+            <th style="padding-left:22px">排名</th>
+            <th>阳离子</th>
+            <th>阴离子</th>
+            <th>降解概率</th>
+            <th>RTIL 概率</th>
+            <th>EC₅₀ (mg/L)</th>
+            <th>CC₅₀ (µg/mL)</th>
+            <th>溶解度 (mol/L)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for il in top10 %}
+          <tr>
+            <td style="padding-left:22px">
+              <span class="rk-badge {{ ['rb1','rb2','rb3'][loop.index0] if loop.index <= 3 else 'rbn' }}">{{ il.rank }}</span>
+            </td>
+            <td>{{ il.cation_name }}</td>
+            <td>{{ il.anion_name }}</td>
+            <td><span class="chip-g">{{ "%.1f"|format(il.biodeg_prob*100) }}%</span></td>
+            <td><span class="chip-b">{{ "%.1f"|format(il.rtil_prob*100) }}%</span></td>
+            <td class="vg">{{ "%.0f"|format(il.EC50_mg_L) }}</td>
+            <td class="vg">{{ "%.0f"|format(il.CC50_ug_mL) }}</td>
+            <td><strong class="vb">{{ "%.4f"|format(il.sol_mol_L) }}</strong></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══ 四、Top 5 详细结构 ══ -->
+  <div class="card page-break">
+    <div class="card-head">
+      <div class="ch-icon green"><svg><use href="#ri-detail"/></svg></div>
+      <div>
+        <div class="ch-title">四、Top 5 候选离子液体结构详析</div>
+        <div class="ch-sub">Detailed Structural Analysis of Top 5 Candidates</div>
+      </div>
+    </div>
+    <div class="card-body">
+      {% for il in top10[:5] %}
+      {% if loop.index == 1 %}{% set dhc = 'dh-rk1' %}
+      {% elif loop.index == 2 %}{% set dhc = 'dh-rk2' %}
+      {% elif loop.index == 3 %}{% set dhc = 'dh-rk3' %}
+      {% else %}{% set dhc = 'dh-rkn' %}{% endif %}
+      <div class="il-detail-card">
+        <div class="il-dh {{ dhc }}">
+          <div class="il-rk-box">#{{ il.rank }}</div>
+          <div class="il-dh-info">
+            <h4>{{ il.cation_name }}</h4>
+            <p>{{ il.anion_name }}</p>
+          </div>
+          <div class="il-sol-r">
+            <div class="sv">{{ "%.4f"|format(il.sol_mol_L) }}</div>
+            <div class="su">mol / L 溶解度</div>
+          </div>
+        </div>
+        <div class="il-detail-body">
+          <div class="mol-pane">
+            <div class="mol-img">
+              <img src="/api/mol_svg?smiles={{ il.cation_smiles | urlencode }}&w=300&h=224"
+                   alt="cation" onerror="this.style.display='none'">
+            </div>
+            <div class="mol-lbl"><strong>阳离子</strong>{{ il.cation_name }}</div>
+          </div>
+          <div class="mol-pane">
+            <div class="mol-img">
+              <img src="/api/mol_svg?smiles={{ il.anion_smiles | urlencode }}&w=300&h=224"
+                   alt="anion" onerror="this.style.display='none'">
+            </div>
+            <div class="mol-lbl"><strong>阴离子</strong>{{ il.anion_name }}</div>
+          </div>
+          <div class="props-pane">
+            <div class="prop-it"><div class="pn">生物降解概率</div><div class="pv g">{{ "%.1f"|format(il.biodeg_prob*100) }}%</div></div>
+            <div class="prop-it"><div class="pn">室温液态概率</div><div class="pv">{{ "%.1f"|format(il.rtil_prob*100) }}%</div></div>
+            <div class="prop-it"><div class="pn">EC₅₀ 生态毒性</div><div class="pv a">{{ "%.0f"|format(il.EC50_mg_L) }} mg/L</div></div>
+            <div class="prop-it"><div class="pn">CC₅₀ 细胞毒性</div><div class="pv p">{{ "%.0f"|format(il.CC50_ug_mL) }} µg/mL</div></div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- ══ 五、结论 ══ -->
+  <div class="card">
+    <div class="card-head">
+      <div class="ch-icon orange"><svg><use href="#ri-shield"/></svg></div>
+      <div>
+        <div class="ch-title">五、结论与建议</div>
+        <div class="ch-sub">Conclusions &amp; Recommendations</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="concl">
+        <p>
+          基于神剂妙算 AI 平台对 <strong>1,640,507</strong> 种离子液体候选对的系统筛选，共有 <strong>70</strong> 种（通过率约 0.004%）满足易降解、室温液态、低生态毒性及低细胞毒性的综合绿色要求。
+        </p>
+        <p>
+          <strong>最优候选（Rank 1）</strong>：以 <em>1,1-双(氰甲基)吡咯烷鎓</em> 为阳离子、<em>二(2-乙基己基)草酸酯</em> 为阴离子构成的离子液体，鞣花酸溶解度高达 <strong>0.3709 mol/L</strong>，相较水溶液（约 2.2×10⁻⁶ mol/L）提升约 <strong>17 万倍</strong>；生物降解概率 100%，EC₅₀ 达 6,669 mg/L，符合全部绿色标准。
+        </p>
+        <p>
+          Top 5 候选均以草酸酯类阴离子搭配腈基功能化季铵 / 咪唑鎓阳离子为主要结构特征，表明此类离子液体在鞣花酸增溶方面具有显著优势。
+        </p>
+        <p>
+          <strong>建议</strong>：优先合成 Rank 1、Rank 2 候选并进行湿法实验验证；后续可通过 cVAE 模型进一步优化阳离子侧链长度与功能基团，有望进一步提升溶解度与安全性。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="rpt-footer">
+    本报告由 <strong>神剂妙算</strong> AI 平台自动生成 &nbsp;&middot;&nbsp; 浙江中医药大学 &nbsp;&middot;&nbsp; 浙江省第十四届"挑战杯" &nbsp;&middot;&nbsp; 2025
+  </div>
+
+</div>
+</body>
+</html>
