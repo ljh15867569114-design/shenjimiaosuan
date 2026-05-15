@@ -1,5 +1,23 @@
+# Python
 __pycache__/
 *.pyc
 *.pyo
+*.pyd
+*.egg-info/
+.eggs/
+dist/
+build/
 .env
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
 *.bat
+*.swp
+.idea/
+.vscode/
+
+# Logs
+*.log
