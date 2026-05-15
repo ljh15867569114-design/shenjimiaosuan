@@ -17,7 +17,10 @@ try:
     predictor.load_models()
     _MODEL_READY = True
 except Exception as e:
-    print(f"[警告] 模型加载失败: {e}")
+    import traceback, sys
+    print(f"[警告] 模型加载失败: {e}", flush=True)
+    print(traceback.format_exc(), flush=True)
+    sys.stdout.flush()
     _MODEL_READY = False
 
 # ── 化合物库（展示用）────────────────────────────────────────────────────────
